@@ -66,6 +66,11 @@ footer{padding:18px;text-align:center;font-size:12.5px;color:#9ca3af;line-height
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}.legend span{font-size:11.5px;font-weight:800;background:#0f172a;border:1px solid #3b4a63;padding:4px 9px;border-radius:99px}
 .condbar{height:8px;background:rgba(0,0,0,.45);border-radius:99px;overflow:hidden;margin-top:7px}.condbar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#a3e635)}
 .region .rehabtag{display:inline-block;background:#f59e0b;color:#111827;font-weight:900;border-radius:99px;padding:2px 8px;font-size:11px;margin-top:5px}
+.chainstep{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid #334155}.chainstep:last-child{border:0}
+.chainstep .dot{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;background:#334155;color:#cbd5e1}
+.chainstep.done .dot{background:#166534;color:#bbf7d0}.chainstep.now .dot{background:#dc2626;color:#fff;animation:pop 1.2s infinite}
+.chainstep.now{background:rgba(220,38,38,.1);border-radius:13px;padding:11px;margin:4px -6px}
+.chainstep.lock{opacity:.5}
 .region .dmgtag{display:inline-block;background:#7f1d1d;color:#fecaca;font-weight:900;border-radius:99px;padding:2px 8px;font-size:11px;margin-top:5px}
 </style></head><body><div id="app"></div>
 <script>
@@ -277,7 +282,9 @@ const ACH=[
  {id:"damai",icon:"🌈",name:"Negeri Damai",desc:"Semua wilayah bebas demo"},
  {id:"rehab1",icon:"🛠️",name:"Tukang Pulihkan Negeri",desc:"Selesaikan rehabilitasi 1 wilayah"},
  {id:"rehab3",icon:"🏗️",name:"Arsitek Konoha",desc:"Selesaikan rehabilitasi 3 wilayah"},
- {id:"dialog3",icon:"🤝",name:"Raja Dialog",desc:"Dialog demo berhasil 3 kali"}];
+ {id:"dialog3",icon:"🤝",name:"Raja Dialog",desc:"Dialog demo berhasil 3 kali"},
+ {id:"chain1",icon:"⛓️",name:"Penakluk Rantai Misi",desc:"Selesaikan 1 rantai misi jengkel → rehabilitasi"},
+ {id:"chain3",icon:"🏆",name:"Presiden Anti Jengkel",desc:"Selesaikan 3 rantai misi berbeda"}];
 const MISSIONS=[
  {id:"trust50",text:"Jaga Kepercayaan Publik tetap 50 atau lebih",test:s=>s.trust>=50,prog:s=>Math.min(50,s.trust)+"/50"},
  {id:"stab50",text:"Jaga Stabilitas tetap 50 atau lebih",test:s=>s.stab>=50,prog:s=>Math.min(50,s.stab)+"/50"},
@@ -286,15 +293,84 @@ const MISSIONS=[
  {id:"sat55",text:"Kepuasan Masyarakat 55 atau lebih",test:s=>s.sat>=55,prog:s=>Math.min(55,s.sat)+"/55"},
  {id:"sos55",text:"Popularitas Sosmed 55 atau lebih",test:s=>s.sos>=55,prog:s=>Math.min(55,s.sos)+"/55"},
  {id:"kondisi",text:"Rata-rata kondisi wilayah 85% atau lebih (rehabilitasi!)",test:s=>s.regions.reduce((a,r)=>a+(r.cond??100),0)/8>=85,prog:s=>Math.round(s.regions.reduce((a,r)=>a+(r.cond??100),0)/8)+"% kondisi"}];
+
+// ===== RANTAI MISI: JENGKEL -> AMANKAN DIRI -> REHABILITASI -> PULIH =====
+function mkChain(o){return{id:o.id,icon:o.icon,name:o.name,desc:o.desc,reward:o.reward,gelar:o.gelar,twist:o.twist,stages:[
+ {t:"Pemicu: "+o.trigT,d:o.trigD,hint:"Tekan tombol tahap ini. Bersiaplah, rakyat pasti jengkel.",kind:"act",weeks:2,act:o.act},
+ o.stage2,
+ {t:"Amankan Diri dari Omongan Rakyat",d:o.choiceD,hint:"Pilih satu cara. Semua ada minusnya, namanya juga Konoha.",kind:"choice",weeks:2,options:o.options},
+ {t:"Rehabilitasi Wilayah Rusak",d:"Omongan saja tidak cukup, wilayah habis demo harus dipulihkan. Mulai rehabilitasi 1 wilayah rusak.",hint:"Tab Demo → ketuk wilayah berasap/retak → pilih rehabilitasi.",kind:"counter",weeks:3,counter:{key:"rehabStart",n:1,label:"Rehabilitasi dimulai"},reward:{trust:3}},
+ o.final]}}
+const STAGE_DEMO={t:"Rakyat Demo: Redam Kekacauan",d:"Demo menyebar dan omongan rakyat makin pedas. Redam semua demo aktif sampai 0 wilayah.",hint:"Tab Demo, respons dengan dialog/terima/bansos. Bubarkan paksa bisa makin ricuh.",kind:"cond",weeks:3,cond:{type:"demoMax",n:0},reward:{stab:4}};
+const CHAINS=[
+ mkChain({id:"cabai",icon:"🌶️",name:"Harga Cabai Meledak",desc:"Naikkan harga cabai, hadapi demo ibu-ibu, amankan diri, lalu rehabilitasi pasar.",reward:{budget:110,trust:8,sat:6},gelar:"Raja Sambal Konoha",
+  twist:{text:"Plot twist: stok cabai istana ternyata dipakai lomba makan sambal ajudan. Videonya viral, ibu-ibu makin jengkel.",fx:{sos:-6,trust:-3}},
+  trigT:"Naikkan Harga Cabai",trigD:"Kamu menaikkan harga cabai demi anggaran. Ibu-ibu Lembah Cabai langsung mengasah cobek.",
+  act:{t:"🌶️ Naikkan Harga Cabai Sekarang",s:"Anggaran naik, sambal jadi barang mewah",fx:{budget:80,trust:-6,sat:-9,sos:-6},spawn:{region:7,level:2,damage:14},viral:"#CabaiMeledak",feed:"Harga cabai naik! Ibu-ibu Lembah Cabai demo bawa cobek raksasa: 'Sambal Bukan Barang Mewah!'"},
+  stage2:STAGE_DEMO,choiceD:"Tagar #CabaiMeledak trending. Tampil mengamankan diri sebelum meme-nya jadi kaos.",
+  options:[{t:"Konferensi pers + minta maaf",s:"Rendah hati, sebagian rakyat luluh",fx:{trust:6,sos:3,sat:3}},
+   {t:"Salahkan tengkulak cabai",s:"Sebagian percaya, tengkulak demo balik",fx:{trust:-2,sos:-5,stab:-3}},
+   {t:"Live masak sambal di pasar",s:"Viral positif, mata perih berjamaah",fx:{sos:9,sat:4,budget:-25}}],
+  final:{t:"Pulihkan Kepercayaan Rakyat",d:"Buktikan kamu bukan presiden anti-sambal. Capai target Kepercayaan Publik.",hint:"Bansos, gaji guru, klarifikasi, dan respons demo baik menaikkan kepercayaan.",kind:"cond",weeks:4,cond:{type:"trustTarget",plus:5}}}),
+ mkChain({id:"bbm",icon:"⛽",name:"BBM Naik, Netizen Panas",desc:"Naikkan BBM, antrean mengular, demo ibu kota, selamatkan muka dan wilayah.",reward:{budget:130,trust:7,stab:6},gelar:"Penjinak Antrean BBM",
+  twist:{text:"Plot twist: mobil dinas menteri ketahuan antre BBM subsidi sambil live. Netizen menuntut reshuffle sekarang juga.",fx:{trust:-4,sos:-5}},
+  trigT:"Naikkan Harga BBM",trigD:"Subsidi dikurangi, anggaran bernapas, rakyat menahan napas.",
+  act:{t:"⛽ Naikkan Harga BBM",s:"Anggaran sehat, antrean mengular",fx:{budget:120,trust:-7,sat:-8,stab:-4},spawn:{region:0,level:2,damage:12},viral:"#BBMNaik",feed:"Harga BBM naik tengah malam! Antrean SPBU mengular, demo meletup di Ibu Kota Konoha."},
+  stage2:{t:"Amankan Diri: Reshuffle Menteri",d:"Rakyat menuntut ada yang bertanggung jawab. Ganti 1 menteri di tab Kabinet.",hint:"Tab Kabinet → Reshuffle menteri paling sering blunder.",kind:"counter",weeks:3,counter:{key:"reshuffle",n:1,label:"Menteri di-reshuffle"},reward:{sos:3}},
+  choiceD:"Demo dan antrean masih panas. Pilih cara mengamankan diri dari omongan rakyat.",
+  options:[{t:"Dialog dengan sopir angkot",s:"Duduk bareng, dengarkan keluhan",fx:{trust:6,sat:4,stab:3}},
+   {t:"Bagi voucher BBM rakyat kecil",s:"Antrean reda, anggaran menjerit",fx:{budget:-75,sat:8,trust:4}},
+   {t:"Bilang ini demi masa depan",s:"Rakyat: masa depan siapa?",fx:{trust:-7,sos:-7,demo:1}}],
+  final:{t:"Pulihkan Kepuasan Rakyat",d:"Rakyat harus merasa hidupnya membaik lagi. Capai target Kepuasan.",hint:"Bansos, operasi cabai, konser rakyat menaikkan kepuasan.",kind:"cond",weeks:4,cond:{type:"satTarget",plus:5}}}),
+ mkChain({id:"blunder",icon:"📱",name:"Blunder Sosmed Presiden",desc:"Satu unggahan ceroboh membuat negara heboh. Klarifikasi, redam, rehabilitasi, pulihkan nama baik.",reward:{sos:10,trust:8,budget:70},gelar:"Raja Klarifikasi",
+  twist:{text:"Plot twist: tangkapan layar unggahanmu dicetak jadi spanduk demo ukuran lapangan. Salah ketikmu kini monumental.",fx:{sos:-7,stab:-3}},
+  trigT:"Unggah Blunder di Sosmed",trigD:"Kamu mengunggah foto liburan saat rakyat antre bantuan. Netizen langsung meledak.",
+  act:{t:"📱 Unggah Foto Liburan Sekarang",s:"Caption: 'Healing dulu ya, rakyatku'",fx:{sos:-12,trust:-7,sat:-5},spawn:{region:5,level:1,damage:10},viral:"#HealingPresiden",feed:"Presiden unggah foto liburan di tengah antrean bantuan. Kota Anime demo, #HealingPresiden trending."},
+  stage2:{t:"Amankan Diri: Klarifikasi Resmi",d:"Keluarkan klarifikasi resmi di tab Sosmed sebelum hoaks ikut menunggangi.",hint:"Tab Sosmed → Keluarkan Klarifikasi Resmi.",kind:"counter",weeks:2,counter:{key:"klarifikasi",n:1,label:"Klarifikasi resmi"},reward:{trust:3}},
+  choiceD:"Komentar pedas netizen tidak berhenti. Pilih cara mengamankan diri.",
+  options:[{t:"Minta maaf tulus di TV",s:"Sebagian memaafkan, sebagian membuat meme",fx:{trust:7,sos:2}},
+   {t:"Bilang akunmu diretas",s:"Tidak ada yang percaya, IT istana panik",fx:{trust:-8,sos:-6}},
+   {t:"Donasikan gaji sebulan",s:"Dompet sakit, nama baik pulih",fx:{budget:-45,trust:8,sat:4}}],
+  final:{t:"Pulihkan Popularitas Sosmed",d:"Capai target Sosmed agar blundermu tertutup konten positif.",hint:"Konser rakyat, internet gratis, klarifikasi menaikkan sosmed.",kind:"cond",weeks:4,cond:{type:"sosTarget",plus:6}}}),
+ mkChain({id:"mercusuar",icon:"🗼",name:"Proyek Mercusuar Raksasa",desc:"Bangun proyek megah yang bikin rakyat bertanya: buat apa? Lalu buktikan manfaatnya.",reward:{budget:90,trust:9,sat:7},gelar:"Arsitek Mercusuar Rakyat",
+  twist:{text:"Plot twist: menara mercusuar menghalangi sinyal Pulau Kuota. Warga pulau demo naik kapal.",fx:{stab:-4,sos:-4},spawn:{region:6,level:1,damage:10}},
+  trigT:"Umumkan Proyek Mercusuar",trigD:"Menara tertinggi se-Konoha! Rakyat bertanya: jalan desa saja masih berlubang.",
+  act:{t:"🗼 Umumkan Menara Mercusuar Konoha",s:"Megah, mahal, dipertanyakan",fx:{budget:-130,trust:-5,sat:-6,sos:5},spawn:{region:1,level:2,damage:12},viral:"#MercusuarBuatApa",feed:"Proyek menara mercusuar diumumkan. Warga Desa Daun demo: 'Jalan kami dulu yang diperbaiki!'"},
+  stage2:STAGE_DEMO,choiceD:"Rakyat menuntut transparansi anggaran proyek. Pilih caramu mengamankan diri.",
+  options:[{t:"Buka semua dokumen anggaran",s:"Transparan, ada temuan memalukan",fx:{trust:8,stab:-3,sos:4}},
+   {t:"Ajak warga tur proyek gratis",s:"Seru, tapi pertanyaan tetap tajam",fx:{budget:-35,sos:7,sat:4}},
+   {t:"Salahkan kontraktor",s:"Kontraktor membalas dengan data",fx:{trust:-7,sos:-6}}],
+  final:{t:"Pulihkan Kondisi Negeri",d:"Rata-rata kondisi wilayah harus mencapai 85%.",hint:"Selesaikan rehabilitasi, jangan biarkan demo merusak wilayah lagi.",kind:"cond",weeks:5,cond:{type:"condAvg",n:85}}}),
+ mkChain({id:"menteri",icon:"🎤",name:"Menteri Asal Ngomong",desc:"Menterimu blunder di TV, rakyat jengkel, kamu yang mengamankan diri dan membersihkan kekacauan.",reward:{trust:10,stab:7,budget:80},gelar:"Penjinak Menteri Blunder",
+  twist:{text:"Plot twist: menteri itu blunder lagi saat konferensi pers permintaan maaf. Klipnya diputar di semua warteg.",fx:{trust:-4,sos:-6}},
+  trigT:"Menteri Blunder di TV",trigD:"Menterimu bilang rakyat 'kurang bersyukur'. Studio hening, negara meledak.",
+  act:{t:"🎤 Biarkan Menteri Bicara di TV",s:"Tanpa teks, tanpa rem",fx:{trust:-8,sat:-6,sos:-8},spawn:{region:0,level:2,damage:11},viral:"#KurangBersyukur",feed:"Menteri bilang rakyat kurang bersyukur di TV nasional. Demo meletup di Ibu Kota, #KurangBersyukur trending."},
+  stage2:{t:"Amankan Diri: Klarifikasi Istana",d:"Keluarkan klarifikasi resmi untuk meredam omongan rakyat.",hint:"Tab Sosmed → Klarifikasi Resmi.",kind:"counter",weeks:2,counter:{key:"klarifikasi",n:1,label:"Klarifikasi resmi"},reward:{trust:3}},
+  choiceD:"Rakyat menunggu keputusan soal menteri itu. Dipertahankan atau diganti?",
+  options:[{t:"Pecat dan minta maaf ke rakyat",s:"Tegas, kabinet ketar-ketir",fx:{trust:8,stab:-4,sos:5}},
+   {t:"Bela menteri di depan publik",s:"Setia kawan, rakyat makin jengkel",fx:{trust:-9,sat:-5,demo:1}},
+   {t:"Suruh menteri blusukan minta maaf",s:"Dramatis, sebagian warga luluh",fx:{trust:5,sat:4,sos:6}}],
+  final:{t:"Pulihkan Stabilitas Negara",d:"Capai target Stabilitas agar negara kembali adem.",hint:"Redam demo, terima tuntutan, jaga anggaran positif.",kind:"cond",weeks:4,cond:{type:"stabTarget",plus:5}}}),
+ mkChain({id:"janji",icon:"🗓️",name:"Janji Manis Kalender Raksasa",desc:"Berjanji besar di depan rakyat, ditagih kalender raksasa, lalu buktikan janjimu.",reward:{trust:11,sat:8,budget:90},gelar:"Penepat Janji Konoha",
+  twist:{text:"Plot twist: kalender hitung mundur janjimu dipasang di alun-alun dan disiarkan langsung 24 jam. Setiap hari rakyat menontonnya.",fx:{sos:-5,trust:-3}},
+  trigT:"Janji Besar di Alun-Alun",trigD:"Kamu berjanji semua harga turun dan jalan mulus. Rakyat mencatat, netizen memasang kalender.",
+  act:{t:"🗓️ Ucapkan Janji Besar Sekarang",s:"Sorak sorai hari ini, tagihan besok",fx:{trust:4,sat:5,sos:7},spawn:{region:4,level:1,damage:9},viral:"#JanjiPresiden",feed:"Presiden berjanji besar di alun-alun. Warga Sawah Abadi demo menuntut bukti, kalender raksasa dipasang."},
+  stage2:{t:"Buktikan dengan Kebijakan Nyata",d:"Terapkan 1 kebijakan apa pun di tab Kebijakan sebagai bukti awal.",hint:"Tab Kebijakan → terapkan yang paling menaikkan kepercayaan.",kind:"counter",weeks:3,counter:{key:"policy",n:1,label:"Kebijakan diterapkan"},reward:{trust:3}},
+  choiceD:"Kalender berjalan, omongan rakyat makin pedas. Pilih cara mengamankan diri.",
+  options:[{t:"Laporan progres terbuka tiap pekan",s:"Capek, tapi rakyat menghargai",fx:{trust:7,sos:4,stab:2}},
+   {t:"Bagi bansos besar-besaran",s:"Rakyat adem, anggaran menjerit",fx:{budget:-85,sat:8,trust:3}},
+   {t:"Bilang janji itu target, bukan janji",s:"Kalimat itu jadi meme nasional",fx:{trust:-10,sos:-8,demo:1}}],
+  final:{t:"Tepati Janji: Kepercayaan Pulih",d:"Capai target Kepercayaan Publik untuk membuktikan janjimu.",hint:"Kebijakan pro-rakyat dan demo yang reda menaikkan kepercayaan.",kind:"cond",weeks:5,cond:{type:"trustTarget",plus:6}}})];
+
 const LABELS={trust:"Kepercayaan",sat:"Kepuasan",stab:"Stabilitas",sos:"Sosmed",budget:"Anggaran"};
 const STATINFO=[["trust","💛","Kepercayaan","Rakyat percaya padamu? Habis = lengser."],["sat","😊","Kepuasan","Rakyat puas dengan hidupnya?"],["stab","⚖️","Stabilitas","Negara aman? Habis = lengser."],["sos","📱","Sosmed","Kamu viral positif atau negatif?"],["budget","💰","Anggaran","Uang negara, satuan triliun (T)."]];
 // ===== STATE =====
 let S,lastShown={},tempDiff="normal";
 function diffMul(){return S.difficulty==="santai"?0.7:S.difficulty==="neraka"?1.35:1}
-function newGame(name,difficulty){S={v:3,started:true,name:name||"Presiden Konoha",difficulty:difficulty||"normal",week:1,trust:62,sat:58,budget:900,stab:65,sos:55,tab:"istana",over:false,won:false,
+function newGame(name,difficulty){S={v:4,started:true,name:name||"Presiden Konoha",difficulty:difficulty||"normal",week:1,trust:62,sat:58,budget:900,stab:65,sos:55,tab:"istana",over:false,won:false,
  regions:REGIONS.map((n,i)=>({name:n,demo:0,people:0,demand:pick(REGION_DEMANDS[i]),trust:rnd(48,66),cond:100,rehab:null,neglect:0})),
- ministers:POSTS.map((p,i)=>({post:p,...MINISTER_POOL[i]})),
- feed:[],history:[],ghosts:[],policyCd:{},event:null,eventDone:false,music:false,sfx:true,ach:[],counters:{klarifikasi:0,redam:0,rehab:0,dialog:0},mission:null,news:null,lastResult:null,feedId:0};
+ ministers:POSTS.map((p,i)=>({post:p,...MINISTER_POOL[i]})),chain:null,chainDone:[],chainFailed:0,
+ feed:[],history:[],ghosts:[],policyCd:{},event:null,eventDone:false,music:false,sfx:true,ach:[],counters:{klarifikasi:0,redam:0,rehab:0,dialog:0,rehabStart:0,reshuffle:0,policy:0,chainDone:0},mission:null,news:null,lastResult:null,feedId:0};
  S.regions[0].demo=1;S.regions[0].people=rnd(800,3000);
  addFeed("istana","@IstanaKonoha",`${S.name} resmi dilantik jadi Presiden Konoha Indonesia. Rakyat berharap, netizen bersiap.`,"#PresidenBaru");
  addFeed("berita","@BeritaKonoha","Demonstrasi damai pertama muncul di Ibu Kota Konoha. Tuntutan: "+S.regions[0].demand+".","#DemoKonoha");
@@ -303,13 +379,13 @@ function newGame(name,difficulty){S={v:3,started:true,name:name||"Presiden Konoh
 function newMission(){S.mission={...pick(MISSIONS)};delete S.mission.test;delete S.mission.prog}
 function missionDef(){return MISSIONS.find(m=>m.id===(S.mission&&S.mission.id))||MISSIONS[0]}
 function save(){try{localStorage.setItem("konoha-sim-v3",JSON.stringify(S))}catch(e){}}
-function normalize(){S.v=3;S.started=true;S.difficulty=S.difficulty||"normal";S.ach=S.ach||[];
- S.counters={klarifikasi:0,redam:0,rehab:0,dialog:0,...(S.counters||{})};
+function normalize(){S.v=4;S.started=true;S.chain=S.chain||null;S.chainDone=S.chainDone||[];S.chainFailed=S.chainFailed||0;S.difficulty=S.difficulty||"normal";S.ach=S.ach||[];
+ S.counters={klarifikasi:0,redam:0,rehab:0,dialog:0,rehabStart:0,reshuffle:0,policy:0,chainDone:0,...(S.counters||{})};
  S.regions=(S.regions||[]).map((r,i)=>({demo:0,people:0,demand:pick(REGION_DEMANDS[i]),trust:rnd(48,66),cond:r.demo>0?82:100,rehab:null,neglect:0,...r,name:REGIONS[i]}));
  while(S.regions.length<8){const i=S.regions.length;S.regions.push({name:REGIONS[i],demo:0,people:0,demand:pick(REGION_DEMANDS[i]),trust:55,cond:100,rehab:null,neglect:0})}
  S.ghosts=S.ghosts||[];S.policyCd=S.policyCd||{};S.history=S.history||[];S.feed=S.feed||[]}
-function load(){try{for(const k of["konoha-sim-v3","konoha-sim-v2","konoha-sim-v1"]){const d=localStorage.getItem(k);if(d){S=JSON.parse(d);const old=k!=="konoha-sim-v3";normalize();
-  if(old){S.news={head:"Konoha Kini Tampil 2D!",sub:"Progres lama berhasil dimigrasi ke v1.2.0. Peta 2D hidup, demo dirombak, wilayah rusak kini bisa direhabilitasi."};
+function load(){try{for(const k of["konoha-sim-v3","konoha-sim-v2","konoha-sim-v1"]){const d=localStorage.getItem(k);if(d){S=JSON.parse(d);const old=k!=="konoha-sim-v3"||(S.v||0)<4;normalize();
+  if(old){S.news={head:"Rantai Misi Baru di Konoha!",sub:"Progres lama berhasil dimigrasi ke v1.3.0. Buka tab Misi: rantai misi bikin rakyat jengkel, lalu rehabilitasi dan amankan diri dari omongan rakyat."};
    S.feed.forEach((f,i)=>{f.id=f.id||i+1;f.liked=!!f.liked});S.feedId=S.feed.length;if(!S.mission)newMission();save()}
   return true}}}catch(e){}return false}
 function addFeed(kind,who,text,hash){S.feedId=(S.feedId||0)+1;S.feed.unshift({id:S.feedId,kind,who,text,hash:hash||pick(["#KonohaHariIni","#RakyatBersuara","#KonohaMenjerit","#InfoKonoha"]),likes:rnd(120,98000),liked:false,comments:Array.from({length:rnd(2,3)},()=>({who:"@"+pick(["warga_daun","emak_sawah","anak_kuota","bapak_ramen","siswa_anime","nelayan_santai","ojek_gunung"])+rnd(1,99),text:pick(COMMENTS)})),week:S.week});S.feed=S.feed.slice(0,30)}
@@ -333,7 +409,7 @@ function spreadDemo(n,from){if(n>0){for(let i=0;i<n;i++){let r;
 function nextEvent(){S.event=pick(EVENTS);S.eventDone=false}
 function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 function checkAch(){const got=[];
- const test={w10:S.week>=10,w26:S.week>=26,trust80:S.trust>=80,sos80:S.sos>=80,budget1500:S.budget>=1500,redam:(S.counters.redam||0)>=1,klar3:(S.counters.klarifikasi||0)>=3,damai:S.regions.every(r=>r.demo===0)&&S.week>2,rehab1:(S.counters.rehab||0)>=1,rehab3:(S.counters.rehab||0)>=3,dialog3:(S.counters.dialog||0)>=3};
+ const test={w10:S.week>=10,w26:S.week>=26,trust80:S.trust>=80,sos80:S.sos>=80,budget1500:S.budget>=1500,redam:(S.counters.redam||0)>=1,klar3:(S.counters.klarifikasi||0)>=3,damai:S.regions.every(r=>r.demo===0)&&S.week>2,rehab1:(S.counters.rehab||0)>=1,rehab3:(S.counters.rehab||0)>=3,dialog3:(S.counters.dialog||0)>=3,chain1:(S.chainDone||[]).length>=1,chain3:(S.chainDone||[]).length>=3};
  ACH.forEach(a=>{if(test[a.id]&&!S.ach.includes(a.id)){S.ach.push(a.id);got.push(a)}});
  if(got.length)setTimeout(()=>toast("Pencapaian baru: "+got.map(a=>a.icon+" "+a.name).join(", ")),350)}
 function score(){return Math.round((S.trust+S.sat+S.stab+S.sos)/4)}
@@ -381,7 +457,7 @@ function advanceWeek(){if(S.over)return;
  addFeed("influencer",inf,pick(["Baru nonton pidato presiden. Ada yang bisa jelaskan pakai bahasa warteg?","Konoha ini negara atau serial mingguan? Tiap pekan ada episode baru.","Saya dukung yang benar, kritik yang salah. Sesederhana itu.","Rakyat Konoha sabarnya level dewa, serius."]));
  if(!ghostEvent)S.news={head:S.event.title,sub:S.event.text+" "+missionMsg};
  else S.news={head:"Plot Twist Balik Menghantui Istana!",sub:S.event.text+" "+missionMsg};
- S.lastResult={choice:"Pekan "+S.week+" dimulai",out:[missionMsg]};
+ S.lastResult={choice:"Pekan "+S.week+" dimulai",out:[missionMsg]};checkChain(true);
  checkAch();checkEnd();save();render();window.scrollTo(0,0)}
 function choose(i){if(S.eventDone||S.over)return;const c=S.event.choices[i];S.eventDone=true;const out=fxApply(c.fx);
  if(c.replaceMinister!==undefined){const used=S.ministers.map(m=>m.name);const cand=MINISTER_POOL.find(m=>!used.includes(m.name))||pick(MINISTER_POOL);S.ministers[c.replaceMinister]={post:S.ministers[c.replaceMinister].post,...cand};out.push("Menteri baru: "+cand.name)}
@@ -390,7 +466,7 @@ function choose(i){if(S.eventDone||S.over)return;const c=S.event.choices[i];S.ev
  if(c.viral)addFeed("viral","@NetizenKonoha","Tagar "+c.viral+" trending nomor satu. Video kejadian tersebar ke semua grup keluarga.",c.viral);
  addFeed("berita","@BeritaKonoha",`Presiden memilih: "${c.t}". Reaksi publik beragam, seperti biasa.`);
  S.news={head:"Presiden Memilih: "+c.t,sub:"Dampaknya: "+out.join(", ")+". Rakyat Konoha menunggu episode berikutnya."};
- S.lastResult={choice:c.t,out};beep(c.fx&&(c.fx.trust||0)<0?220:660);checkAch();checkEnd();save();render()}
+ S.lastResult={choice:c.t,out};beep(c.fx&&(c.fx.trust||0)<0?220:660);checkChain();checkAch();checkEnd();save();render()}
 function respondDemo(idx,action){const r=S.regions[idx];if(r.demo===0)return;let out=[];const lvl=r.demo;let label="";
  const settle=(drop,frac)=>{r.demo=Math.max(0,r.demo-drop);r.people=r.demo===0?0:Math.max(200,Math.floor(r.people*frac));if(r.demo===0)damageRegion(r,lvl*3)};
  if(action==="terima"){label="Menerima Tuntutan";out=fxApply({budget:-45,trust:6,sat:7,stab:4});r.trust=clamp((r.trust??55)+10);settle(2,.33);
@@ -415,28 +491,91 @@ function respondDemo(idx,action){const r=S.regions[idx];if(r.demo===0)return;let
   else{settle(3,0);addFeed("berita","@BeritaKonoha",`Demo ${r.name} dibubarkan aparat. Jalanan kosong, tapi kepercayaan warga ikut kosong. Wilayah rusak perlu rehabilitasi.`)}}
  if(lvl>=3&&r.demo<3)S.counters.redam=(S.counters.redam||0)+1;
  S.news={head:"Demo "+r.name+": Presiden "+label,sub:"Dampaknya: "+out.join(", ")+". Kondisi wilayah "+Math.round(r.cond)+"%"+(r.cond<85?" — jangan lupa rehabilitasi di tab Demo.":".")};
- S.lastResult={choice:"Respons demo "+r.name,out};beep(action==="tolak"||action==="bubarkan"?200:620);checkAch();checkEnd();save();render()}
-function startRehab(idx,typeId){const r=S.regions[idx];const t=REHAB.find(x=>x.id===typeId);if(!t||r.rehab)return;
+ S.lastResult={choice:"Respons demo "+r.name,out};beep(action==="tolak"||action==="bubarkan"?200:620);checkChain();checkAch();checkEnd();save();render()}
+function startRehab(idx,typeId){const r=S.regions[idx];const t=REHAB.find(x=>x.id===typeId);if(!t||r.rehab)return;S.counters.rehabStart=(S.counters.rehabStart||0)+1;
  const out=fxApply({...t.fx,budget:-t.cost});r.rehab={id:t.id,name:t.name,icon:t.icon,left:t.weeks,total:t.weeks,heal:t.heal};r.neglect=0;
  addFeed("berita","@BeritaKonoha",`Rehabilitasi ${r.name} dimulai: ${t.name}. Target selesai ${t.weeks} pekan, pekerja dan warga gotong royong.`);
  if(Math.random()<0.3)S.ghosts.push({w:S.week+t.weeks+1,text:`Proyek rehabilitasi di ${r.name} diaudit netizen: ada anggaran gorengan pekerja yang dipertanyakan. Klarifikasi dituntut.`});
  S.news={head:"Rehabilitasi "+r.name+" Dimulai",sub:t.name+" selama "+t.weeks+" pekan. Kondisi wilayah akan pulih bertahap dan terlihat di peta 2D."};
- S.lastResult={choice:"Rehabilitasi "+r.name,out};beep(760);checkAch();save();render()}
-function klarifikasi(){S.counters.klarifikasi=(S.counters.klarifikasi||0)+1;const out=fxApply({trust:4,sos:3,stab:2});addFeed("istana","@IstanaKonoha","KLARIFIKASI RESMI: berita yang beredar tidak benar. Data lengkapnya kami buka untuk publik.","#Klarifikasi");S.lastResult={choice:"Klarifikasi hoaks",out};checkAch();save();render()}
-function doPolicy(id){const p=POLICIES.find(x=>x.id===id);if((S.policyCd[id]||0)>S.week)return;S.policyCd[id]=S.week+4;
+ S.lastResult={choice:"Rehabilitasi "+r.name,out};beep(760);checkChain();checkAch();save();render()}
+function klarifikasi(){S.counters.klarifikasi=(S.counters.klarifikasi||0)+1;const out=fxApply({trust:4,sos:3,stab:2});addFeed("istana","@IstanaKonoha","KLARIFIKASI RESMI: berita yang beredar tidak benar. Data lengkapnya kami buka untuk publik.","#Klarifikasi");S.lastResult={choice:"Klarifikasi hoaks",out};checkChain();checkAch();save();render()}
+function doPolicy(id){const p=POLICIES.find(x=>x.id===id);if((S.policyCd[id]||0)>S.week)return;S.policyCd[id]=S.week+4;S.counters.policy=(S.counters.policy||0)+1;
  const out=fxApply({...p.fx,budget:-p.cost});
  if(p.delay)S.ghosts.push({w:S.week+p.delay.w,text:p.delay.text,fx:p.delay.fx});
  if(p.ghost)S.ghosts.push({w:S.week+rnd(2,4),text:p.ghost});
  addFeed("berita","@BeritaKonoha",`Kebijakan baru: ${p.name}. ${p.desc}`);
  S.news={head:"Kebijakan Baru: "+p.name,sub:p.desc+" Dampaknya: "+out.join(", ")+"."};
- S.lastResult={choice:p.name,out};beep(700);checkAch();checkEnd();save();render()}
-function swapMinister(i){const used=S.ministers.map(m=>m.name);const cand=MINISTER_POOL.filter(m=>!used.includes(m.name));if(!cand.length)return;
+ S.lastResult={choice:p.name,out};beep(700);checkChain();checkAch();checkEnd();save();render()}
+function swapMinister(i){S.counters.reshuffle=(S.counters.reshuffle||0)+1;const used=S.ministers.map(m=>m.name);const cand=MINISTER_POOL.filter(m=>!used.includes(m.name));if(!cand.length)return;
  const old=S.ministers[i];const neu=pick(cand);S.ministers[i]={post:old.post,...neu};
  const out=fxApply({stab:-3,trust:neu.skill>old.skill?4:-3,sos:3});
  addFeed("berita","@BeritaKonoha",`Reshuffle! ${old.name} diganti ${neu.name} sebagai Menteri ${old.post}. ${neu.trait}.`);
  S.news={head:"Reshuffle Kabinet!",sub:`${old.name} diganti ${neu.name} sebagai Menteri ${old.post}.`};
  S.lastResult={choice:"Reshuffle Menteri "+old.post,out};save();render()}
 function likeFeed(id){const f=S.feed.find(x=>x.id===id);if(!f||f.liked)return;f.liked=true;f.likes+=1;beep(880);save();render()}
+
+// ===== RANTAI MISI ENGINE =====
+function chainDef(){return S.chain?CHAINS.find(c=>c.id===S.chain.id):null}
+function stageDef(){const c=chainDef();return c?c.stages[S.chain.stage]:null}
+function fxPreviewText(fx){return Object.keys(fx||{}).map(k=>LABELS[k]+" "+(fx[k]>0?"+":"")+fx[k]+(k==="budget"?" T":"")).join(", ")}
+function startChain(id){if(S.chain||S.over)return;const c=CHAINS.find(x=>x.id===id);if(!c)return;
+ S.chain={id,stage:0,deadline:0,base:null,target:null,twistDone:false};
+ addFeed("berita","@BeritaKonoha",`Rantai misi dimulai: ${c.icon} ${c.name}. ${c.desc}`,"#RantaiMisi");
+ S.news={head:"Rantai Misi: "+c.name,sub:c.desc+" Selesaikan 5 tahap sebelum batas pekan tiap tahap habis. Hadiah akhir: "+fxPreviewText(c.reward)+"."};
+ beginStage();S.tab="misi";save();render();window.scrollTo(0,0)}
+function beginStage(){const c=chainDef(),st=stageDef();if(!c||!st)return;
+ S.chain.base={counters:{...S.counters}};S.chain.deadline=S.week+st.weeks;
+ if(st.cond&&st.cond.plus){const key=st.cond.type.replace("Target","");S.chain.target=Math.min(80,S[key]+st.cond.plus)}else S.chain.target=null;
+ if(S.chain.stage===2&&c.twist&&!S.chain.twistDone){S.chain.twistDone=true;fxApply(c.twist.fx);
+  if(c.twist.spawn)spawnChainDemo(c.twist.spawn);
+  addFeed("viral","@NetizenKonoha",c.twist.text,"#PlotTwistKonoha");
+  S.news={head:"Plot Twist di Tengah Rantai Misi!",sub:c.twist.text}}}
+function spawnChainDemo(sp){const r=S.regions[sp.region];if(!r)return;
+ r.demo=Math.max(r.demo,sp.level);r.people=Math.max(r.people,rnd(2500,9000));r.trust=clamp((r.trust??55)-8);damageRegion(r,sp.damage||10)}
+function stageProgress(){const st=stageDef();if(!st)return{ok:false,text:"-",pct:0};
+ if(st.kind==="act")return{ok:false,text:"Tekan tombol tahap ini untuk memicu kekacauan",pct:5};
+ if(st.kind==="choice")return{ok:false,text:"Pilih satu cara mengamankan diri",pct:5};
+ if(st.kind==="counter"){const cur=(S.counters[st.counter.key]||0)-((S.chain.base.counters||{})[st.counter.key]||0);
+  return{ok:cur>=st.counter.n,text:st.counter.label+": "+Math.min(cur,st.counter.n)+"/"+st.counter.n,pct:Math.min(100,cur/st.counter.n*100)}}
+ const c=st.cond;
+ if(c.type==="demoMax"){const n=S.regions.filter(r=>r.demo>0).length;
+  return{ok:n<=c.n,text:"Wilayah demo aktif: "+n+" (target maksimal "+c.n+")",pct:n<=c.n?100:Math.max(10,100-n*22)}}
+ if(c.type==="condAvg"){const avg=Math.round(S.regions.reduce((a,r)=>a+(r.cond??100),0)/8);
+  return{ok:avg>=c.n,text:"Rata-rata kondisi wilayah: "+avg+"% (target "+c.n+"%)",pct:Math.min(100,avg/c.n*100)}}
+ const key=c.type.replace("Target","");const cur=S[key],tgt=S.chain.target||c.n||60;
+ return{ok:cur>=tgt,text:LABELS[key]+": "+cur+" (target "+tgt+")",pct:Math.min(100,cur/tgt*100)}}
+function completeStage(){const c=chainDef(),st=stageDef();if(!c||!st)return;
+ let out=[];if(st.reward)out=out.concat(fxApply(st.reward));
+ addFeed("berita","@BeritaKonoha",`Tahap rantai misi selesai: ${st.t} (${c.name}). Rakyat masih mengawasi langkah presiden berikutnya.`,"#RantaiMisi");
+ if(S.chain.stage>=c.stages.length-1){
+  const finalOut=fxApply(c.reward);S.counters.chainDone=(S.counters.chainDone||0)+1;
+  if(!S.chainDone.includes(c.id))S.chainDone.push(c.id);
+  S.news={head:"Rantai Misi Selesai: "+c.name+"!",sub:"Rakyat yang tadinya jengkel kini mengakui: presiden bisa memperbaiki kekacauannya sendiri. Gelar baru: "+c.gelar+". Hadiah: "+finalOut.join(", ")+"."};
+  addFeed("istana","@IstanaKonoha",`Rantai misi ${c.name} tuntas! Presiden meraih gelar ${c.gelar}.`,"#RantaiMisi");
+  S.lastResult={choice:"🏆 Rantai misi selesai: "+c.name,out:finalOut.concat(["Gelar: "+c.gelar])};
+  S.chain=null;checkAch();beep(880);setTimeout(()=>toast("🏆 Rantai misi selesai! Gelar: "+c.gelar),300);
+ }else{S.chain.stage++;S.lastResult={choice:"✅ Tahap selesai: "+st.t,out:out.length?out:["Lanjut ke tahap berikutnya"]};beginStage();beep(740)}}
+function failChain(reason){const c=chainDef();if(!c)return;
+ const out=fxApply({trust:-6,stab:-5,sos:-6});S.chainFailed=(S.chainFailed||0)+1;
+ S.news={head:"Rantai Misi Gagal: "+c.name,sub:(reason||"Batas pekan habis.")+" Rakyat mencatat kegagalan ini. Dampaknya: "+out.join(", ")+". Rantai bisa dicoba lagi di tab Misi."};
+ addFeed("viral","@NetizenKonoha",`Rantai misi ${c.name} gagal diselesaikan presiden. Tagar #PresidenGagalMisi trending.`,"#PresidenGagalMisi");
+ S.lastResult={choice:"💀 Rantai misi gagal: "+c.name,out};S.chain=null;beep(200)}
+function checkChain(fromWeek){if(!S.chain||S.over)return;const st=stageDef();if(!st)return;
+ if((st.kind==="cond"||st.kind==="counter")&&stageProgress().ok){completeStage();return}
+ if(fromWeek&&S.week>S.chain.deadline)failChain("Batas pekan tahap \""+st.t+"\" habis di pekan "+S.chain.deadline+".")}
+function chainAct(optIdx){const c=chainDef(),st=stageDef();if(!c||!st)return;
+ const opt=st.kind==="act"?st.act:st.options[optIdx];if(!opt)return;
+ const out=fxApply(opt.fx);if(opt.spawn)spawnChainDemo(opt.spawn);
+ if(opt.feed)addFeed("viral","@NetizenKonoha",opt.feed,opt.viral||"#RantaiMisi");
+ else addFeed("berita","@BeritaKonoha",`Presiden memilih: "${opt.t}" dalam rantai misi ${c.name}. Omongan rakyat langsung ramai.`,"#RantaiMisi");
+ S.news={head:c.name+": "+opt.t,sub:"Dampaknya: "+out.join(", ")+". Tahap berikutnya sudah menunggu, rakyat tidak sabar."};
+ S.lastResult={choice:opt.t,out};beep(520);completeStage();checkAch();checkEnd();save();render()}
+function abandonChain(){if(!S.chain)return;const c=chainDef();
+ const out=fxApply({trust:-3,sos:-3});S.chainFailed=(S.chainFailed||0)+1;
+ S.news={head:"Rantai Misi Ditinggalkan: "+c.name,sub:"Presiden menyerah di tengah jalan. Rakyat kecewa: "+out.join(", ")+"."};
+ S.lastResult={choice:"🏳️ Meninggalkan rantai misi "+c.name,out};S.chain=null;save();render()}
+function goTab(t){S.tab=t;save();render();window.scrollTo(0,0)}
+
 // ===== SOUND =====
 let AC;function beep(f){if(!S.sfx)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.25);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.26)}catch(e){}}
 let musicTimer;function toggleMusic(){S.music=!S.music;clearInterval(musicTimer);if(S.music){const notes=[392,440,523,440,349,392];let i=0;musicTimer=setInterval(()=>{if(S.sfx)beep(notes[i++%notes.length])},520)}save();render()}
@@ -527,7 +666,8 @@ const ICONS={istana:'<path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6" fill="non
 demo:'<path d="M4 21V4m0 1h11l-3 4 3 4H4" fill="none" stroke="currentColor" stroke-width="2"/>',
 sosmed:'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.4" fill="currentColor"/>',
 kabinet:'<circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 5a3.5 3.5 0 0 1 0 7M22 21c0-3-1.5-5-4-5.5" fill="none" stroke="currentColor" stroke-width="2"/>',
-kebijakan:'<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="2"/>'};
+kebijakan:'<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="2"/>',
+misi:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>'};
 function faceSvg(color,mood,size){const mouth=mood==="senang"?'M35 62q15 12 30 0':mood==="sedih"?'M35 70q15-12 30 0':'M38 66h24';
  return `<svg width="${size||64}" height="${size||64}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${color}"/><circle cx="50" cy="46" r="30" fill="#fcd9b8"/><path d="M20 44a30 30 0 0 1 60 0l-6-16a34 20 0 0 0-48 0z" fill="#1f2937"/><circle cx="39" cy="48" r="3.4" fill="#111827"/><circle cx="61" cy="48" r="3.4" fill="#111827"/><path d="${mouth}" fill="none" stroke="#111827" stroke-width="3.4" stroke-linecap="round"/><path d="M22 100c4-16 14-22 28-22s24 6 28 22z" fill="#7f1d1d"/><path d="M44 80h12l-6 12z" fill="#fff"/></svg>`}
 function mood(){return S.trust>=60?"senang":S.trust<35?"sedih":"biasa"}
@@ -542,6 +682,47 @@ function missionHtml(){const md=missionDef();const ok=md.test(S);
  <p class="small">Sekarang: <b>${md.prog(S)}</b> · Status: <b>${ok?"✅ Di jalur berhasil":"⚠️ Belum aman"}</b><br>Berhasil di akhir pekan = hadiah Anggaran +30 T dan Kepercayaan +3.</p></div>`}
 function achHtml(){return `<div class="card"><span class="tag purple">🏅 Pencapaian ${S.ach.length}/${ACH.length}</span>`+
  ACH.map(a=>{const got=S.ach.includes(a.id);return `<div class="ach ${got?"got":""}" style="opacity:${got?1:.55}"><div class="medal">${got?a.icon:"🔒"}</div><div><b>${a.name}</b><div class="small">${a.desc}${got?" · ✅ Terbuka":""}</div></div></div>`}).join("")+"</div>"}
+
+function chainSummaryHtml(){const c=chainDef();
+ if(!c)return `<div class="card mission"><span class="tag gold">⛓️ Rantai Misi</span><h3>Bikin Rakyat Jengkel, Lalu Pulihkan</h3>
+ <p class="small">6 rantai misi 5 tahap: pemicu bikin jengkel → demo/viral → amankan diri dari omongan rakyat → rehabilitasi → kepercayaan pulih. Hadiah besar + gelar.</p>
+ <button class="big" onclick="goTab('misi')">⛓️ Lihat Rantai Misi</button></div>`;
+ const st=stageDef(),pr=stageProgress();
+ return `<div class="card mission"><span class="tag gold">⛓️ Rantai Misi Aktif · Tahap ${S.chain.stage+1}/5</span><h3>${c.icon} ${c.name}</h3>
+ <p><b>${st.t}</b><br><span class="small">${pr.text} · Batas: pekan ${S.chain.deadline} (${Math.max(0,S.chain.deadline-S.week)} pekan lagi)</span></p>
+ <div class="progress"><i style="width:${pr.pct}%"></i></div>
+ <button class="big" onclick="goTab('misi')">⛓️ Lanjutkan Rantai Misi</button></div>`}
+function chainHtml(){const c=chainDef();let h=resultHtml();
+ if(!c){h+=`<div class="card mission"><span class="tag gold">⛓️ Rantai Misi</span><h2>Bikin Jengkel, Lalu Pulihkan</h2>
+  <p>Tiap rantai 5 tahap: <b>1</b> pemicu bikin rakyat jengkel, <b>2</b> demo/viral meledak, <b>3</b> amankan diri dari omongan rakyat, <b>4</b> rehabilitasi wilayah, <b>5</b> pulihkan kepercayaan. Tiap tahap ada batas pekan — gagal kena hukuman, tapi rantai bisa dicoba lagi. Di tengah rantai selalu ada plot twist yang mengacaukan rencana.</p>
+  <p class="small">Rantai selesai: <b>${S.chainDone.length}/${CHAINS.length}</b> · Pernah gagal/menyerah: <b>${S.chainFailed||0} kali</b></p></div>`+
+  CHAINS.map(ch=>{const done=S.chainDone.includes(ch.id);return `<div class="card"><div class="row"><h3>${ch.icon} ${ch.name}</h3><span class="pill">${done?"✅ Selesai":"5 tahap"}</span></div>
+   <p>${ch.desc}</p><p class="small">Tahap: ${ch.stages.map(s2=>s2.t.split(":")[0]).join(" → ")}<br>
+   Hadiah akhir: <b>${fxPreviewText(ch.reward)}</b> + gelar <b>${ch.gelar}</b></p>
+   <button class="big" onclick="startChain('${ch.id}')">${done?"↺ Ulangi Rantai Ini":"▶ Mulai Rantai Misi"}</button></div>`}).join("");
+  return h}
+ const st=stageDef(),pr=stageProgress();
+ h+=`<div class="card mission"><span class="tag gold">⛓️ Rantai Misi Aktif</span><h2>${c.icon} ${c.name}</h2><p>${c.desc}</p>
+ <p class="small">Hadiah akhir: <b>${fxPreviewText(c.reward)}</b> + gelar <b>${c.gelar}</b> · Gagal tahap = Kepercayaan -6, Stabilitas -5, Sosmed -6</p>
+ <div class="progress"><i style="width:${S.chain.stage/5*100+pr.pct/5}%"></i></div>
+ ${c.stages.map((s2,i)=>{const cls=i<S.chain.stage?"done":i===S.chain.stage?"now":"lock";
+  return `<div class="chainstep ${cls}"><div class="dot">${i<S.chain.stage?"✓":i+1}</div><div><b>${s2.t}</b>
+  <div class="small">${i===S.chain.stage?s2.d:i<S.chain.stage?"Selesai. Rakyat masih ingat, tapi sudah memaafkan sedikit.":"Terkunci. Selesaikan tahap sebelumnya dulu."}</div></div></div>`}).join("")}
+ </div>
+ <div class="card" style="border-color:#dc2626"><span class="tag">Tahap ${S.chain.stage+1}/5 · Batas pekan ${S.chain.deadline} (${Math.max(0,S.chain.deadline-S.week)} pekan lagi)</span>
+ <h2>${st.t}</h2><p>${st.d}</p><p class="small">💡 ${st.hint}</p>
+ <div class="progress"><i style="width:${pr.pct}%"></i></div>
+ <p class="small">Progres: <b>${pr.text}</b>${st.reward?" · Hadiah tahap: "+fxPreviewText(st.reward):""}</p>`;
+ if(st.kind==="act")h+=`<button class="choice" onclick="chainAct(0)">${st.act.t}<small>${st.act.s}</small>${fxPreview(st.act.fx)}</button>`;
+ else if(st.kind==="choice")h+=st.options.map((o,i)=>`<button class="choice" onclick="chainAct(${i})">${o.t}<small>${o.s}</small>${fxPreview(o.fx)}</button>`).join("");
+ else h+=`<p class="small">Tahap ini selesai otomatis begitu syaratnya tercapai. Kerjakan lewat tab Demo/Sosmed/Kabinet/Kebijakan, lalu lanjut pekan.</p>
+  <button class="ghostbtn" onclick="goTab('demo')">✊ Ke Tab Demo</button>
+  <button class="ghostbtn" onclick="goTab('sosmed')">📱 Ke Tab Sosmed</button>
+  <button class="ghostbtn" onclick="goTab('kabinet')">👥 Ke Tab Kabinet</button>
+  <button class="ghostbtn" onclick="goTab('kebijakan')">📜 Ke Tab Kebijakan</button>`;
+ h+=`<button class="ghostbtn" style="margin-top:12px" onclick="abandonChain()">🏳️ Menyerah (Kepercayaan -3, Sosmed -3)</button></div>`;
+ return h}
+
 function startHtml(){return `<main><div class="card hero"><div>${faceSvg("#fbbf24","senang",96)}</div>
  <h2>Jadi Presiden Konoha!</h2><p>Negara fiktif, rakyatnya rewel, netizennya tidak pernah tidur. Bertahan <b>52 pekan</b> tanpa lengser. Semua pilihan ada minusnya — namanya juga Konoha.</p>
  <div class="steps">
@@ -560,7 +741,7 @@ function startHtml(){return `<main><div class="card hero"><div>${faceSvg("#fbbf2
   <button id="d-neraka" onclick="setDiff('neraka')">🔥 Neraka Netizen<small>Dampak buruk lebih pedas</small></button>
  </div></div>
  <button class="big green" onclick="startGame()">▶ Mulai Memimpin Konoha</button>
- <p class="small">🎮 Dunia 2D hidup · 5 fitur: Demonstrasi Meluas · Viral Sosmed · Kepercayaan Publik · Kabinet & Kebijakan · Krisis Plot Twist · Rehabilitasi Wilayah<br>Pengembang: Thoriq Ichsani — Temanggung, Jawa Tengah, Indonesia</p>
+ <p class="small">🎮 Dunia 2D hidup · 5 fitur: Demonstrasi Meluas · Viral Sosmed · Kepercayaan Publik · Kabinet & Kebijakan · Krisis Plot Twist · Rehabilitasi Wilayah · ⛓️ 6 Rantai Misi Jengkel → Pulih<br>Pengembang: Thoriq Ichsani — Temanggung, Jawa Tengah, Indonesia</p>
  </div></main>`}
 function setDiff(d){tempDiff=d;["santai","normal","neraka"].forEach(x=>{const el=$("#d-"+x);if(el)el.className=x===d?"on":""})}
 function startGame(){const n=($("#presName")||{}).value||"Presiden Konoha";newGame(n.trim()||"Presiden Konoha",tempDiff);beep(740);render();window.scrollTo(0,0)}
@@ -578,7 +759,7 @@ function render(){const app=$("#app");
  <p class="small">💛 Kepercayaan ${S.trust} · 😊 Kepuasan ${S.sat} · ⚖️ Stabilitas ${S.stab} · 📱 Sosmed ${S.sos} · 💰 Anggaran ${S.budget} T<br>🏅 Pencapaian terbuka: ${S.ach.length}/${ACH.length}</p>
  <button class="big green" onclick="restart()">▶ Main Lagi Jadi Presiden</button></div>`+achHtml()}
  else if(S.tab==="istana"){const e=S.event;
-  h+=sceneHtml()+newsHtml()+missionHtml()+resultHtml()+
+  h+=sceneHtml()+newsHtml()+missionHtml()+chainSummaryHtml()+resultHtml()+
   `<div class="card"><div class="pres">${faceSvg("#fbbf24",mood(),64)}<div><span class="tag">${e.tag} · Pekan ${S.week}</span><h2 style="margin:6px 0 0">${e.title}</h2></div></div>
   <p>${e.text}</p>
   ${S.eventDone?`<button class="big green" onclick="advanceWeek()">▶ Lanjut Pekan Berikutnya</button>
@@ -596,6 +777,7 @@ function render(){const app=$("#app");
    ${r.rehab?`<span class="rehabtag">🛠️ Rehab: ${r.rehab.name} · ${r.rehab.left} pekan lagi</span>`:((r.cond??100)<85?`<span class="dmgtag">⚠️ Perlu rehabilitasi</span>`:"")}
    ${r.demo>0?`<span class="crowd">${"<i></i>".repeat(4+r.demo*3)}</span>`:""}</button>`).join("")}</div>
   <div id="demoBox"></div></div>`}
+ else if(S.tab==="misi"){h+=chainHtml()}
  else if(S.tab==="sosmed"){h+=`<div class="card"><span class="tag blue">📱 Viral di Media Sosial</span><h2>Linimasa Konoha</h2>
   <p>Tagar trending, video tersebar, komentar netizen, hoaks, dan reaksi influencer. Ada hoaks? Keluarkan klarifikasi resmi untuk menaikkan kepercayaan.</p>
   <button class="big" onclick="klarifikasi()">📰 Keluarkan Klarifikasi Resmi</button>
@@ -618,11 +800,11 @@ function render(){const app=$("#app");
    <p>${p.desc}</p>${fxPreview({...p.fx,budget:-p.cost})}
    <button class="big" ${cd?"disabled":""} onclick="doPolicy('${p.id}')">${cd?"⏳ Jeda sampai pekan "+S.policyCd[p.id]:"✅ Terapkan Kebijakan"}</button></div>`}).join("")}
  h+=`</main><footer>Negara, tokoh, partai, dan media di game ini fiktif. Satire ringan untuk hiburan.<br>
- Pengembang: Thoriq Ichsani — Temanggung, Jawa Tengah, Indonesia · v1.2.0 Dunia 2D<br>
+ Pengembang: Thoriq Ichsani — Temanggung, Jawa Tengah, Indonesia · v1.3.0 Rantai Misi<br>
  <button class="ghostbtn" onclick="toggleMusic()">🎵 Musik: ${S.music?"Nyala":"Mati"}</button>
  <button class="ghostbtn" onclick="S.sfx=!S.sfx;save();render()">${S.sfx?"🔊":"🔇"} Suara: ${S.sfx?"Nyala":"Mati"}</button>
  <button class="ghostbtn" onclick="restart()">↺ Ulang dari Awal</button></footer>
- <nav>${[["istana","Istana",0],["demo","Demo",demoCount],["sosmed","Sosmed",0],["kabinet","Kabinet",0],["kebijakan","Kebijakan",0]].map(([id,label,b])=>`<button class="${S.tab===id?"on":""}" onclick="S.tab='${id}';save();render()"><svg viewBox="0 0 24 24">${ICONS[id]}</svg>${label}${b?`<span class="badge-dot">${b}</span>`:""}</button>`).join("")}</nav>`;
+ <nav>${[["istana","Istana",0],["demo","Demo",demoCount],["misi","Misi",S.chain?1:0],["sosmed","Sosmed",0],["kabinet","Kabinet",0],["kebijakan","Kebijakan",0]].map(([id,label,b])=>`<button class="${S.tab===id?"on":""}" onclick="S.tab='${id}';save();render()"><svg viewBox="0 0 24 24">${ICONS[id]}</svg>${label}${b?`<span class="badge-dot">${b}</span>`:""}</button>`).join("")}</nav>`;
  if(S.over&&S.won)h+=`<div class="confetti">${Array.from({length:42},(_,i)=>`<i style="left:${(i*37)%100}%;background:${["#fbbf24","#ef4444","#22c55e","#60a5fa","#f472b6"][i%5]};animation-delay:${(i%14)*0.16}s"></i>`).join("")}</div>`;
  app.innerHTML=h;drawChart();clearInterval(sceneTimer);if($("#scene")){drawScene();sceneTimer=setInterval(()=>{sceneFrame++;drawScene()},110)}
  lastShown={trust:S.trust,sat:S.sat,stab:S.stab,sos:S.sos,budget:S.budget}}

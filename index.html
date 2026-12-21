@@ -1,0 +1,245 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Negara Konoha Simulator — Game Presiden Satire oleh Thoriq Ichsani</title>
+<meta name="description" content="Game simulator memimpin negara fiktif Konoha Indonesia: demonstrasi, viral media sosial, kepercayaan publik, kabinet, kebijakan, krisis dan plot twist menjengkelkan. Oleh Thoriq Ichsani dari Temanggung.">
+<link rel="canonical" href="https://negara-konoha-simulator.vercel.app/">
+<meta property="og:title" content="Negara Konoha Simulator"><meta property="og:description" content="Jadi presiden negara fiktif. Demo meluas, netizen rewel, semua pilihan serba salah.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23b91c1c'/%3E%3Ccircle cx='50' cy='42' r='24' fill='%23fff'/%3E%3Cpath d='M18 82h64l-8-14H26z' fill='%23fbbf24'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#111827;color:#f9fafb}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;background:linear-gradient(180deg,#7f1d1d,#111827 260px);padding-bottom:86px}
+header{padding:16px 16px 8px}.flag{display:flex;gap:10px;align-items:center}.crest{width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none}
+h1{font-size:21px;margin:0;line-height:1.1}.sub{font-size:12px;opacity:.85;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 12px}.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:7px 5px;text-align:center}
+.stat b{display:block;font-size:15px}.stat span{font-size:9.5px;opacity:.85;text-transform:uppercase;letter-spacing:.3px}.bar{height:5px;background:rgba(255,255,255,.2);border-radius:99px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:#fbbf24;border-radius:99px;transition:width .5s}
+main{padding:4px 14px}.card{background:#1f2937;border:1px solid #374151;border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tag{display:inline-block;background:#b91c1c;color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;text-transform:uppercase;letter-spacing:.5px}
+.tag.gold{background:#92400e}.tag.blue{background:#1d4ed8}.tag.green{background:#166534}.tag.purple{background:#6d28d9}
+h2{font-size:19px;margin:9px 0 6px;line-height:1.25}h3{margin:4px 0 8px;font-size:16px}p{line-height:1.5;font-size:14.5px;color:#e5e7eb}.small{font-size:12.5px;color:#9ca3af}
+button{font:inherit;border:0;cursor:pointer}.choice{display:block;width:100%;text-align:left;background:#111827;color:#f9fafb;border:1.5px solid #4b5563;border-radius:14px;padding:13px;margin:9px 0;font-weight:600;font-size:14.5px;line-height:1.4}
+.choice:active{border-color:#fbbf24;background:#292524}.choice small{display:block;font-weight:400;color:#9ca3af;margin-top:3px}
+.big{display:block;width:100%;background:#dc2626;color:#fff;font-weight:800;font-size:16px;padding:15px;border-radius:15px;margin:12px 0}
+.big:disabled{opacity:.45}.ghostbtn{background:#374151;color:#fff;padding:10px 14px;border-radius:12px;font-weight:700}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:flex;background:rgba(17,24,39,.96);backdrop-filter:blur(8px);border-top:1px solid #374151;padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:9}
+nav button{flex:1;background:none;color:#9ca3af;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:10px}
+nav button.on{color:#fbbf24;background:rgba(251,191,36,.1)}nav svg{width:22px;height:22px}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:9px}.region{border-radius:15px;padding:12px;border:1.5px solid #4b5563;background:#111827;text-align:left;color:#fff;width:100%}
+.region b{font-size:13.5px;display:block}.region span{font-size:11.5px;color:#d1d5db;display:block;margin-top:3px;line-height:1.35}
+.r0{border-color:#166534}.r1{border-color:#ca8a04;background:#292524}.r2{border-color:#ea580c;background:#431407}.r3{border-color:#dc2626;background:#450a0a}
+.post{background:#111827;border:1px solid #374151;border-radius:15px;padding:12px;margin:10px 0}.post .who{font-weight:800;font-size:13.5px}.post .who span{color:#9ca3af;font-weight:400}
+.post p{margin:6px 0;font-size:14px}.meta{font-size:12px;color:#9ca3af;display:flex;gap:14px}.hash{color:#60a5fa;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.pill{background:#374151;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.delta{font-weight:800}.up{color:#4ade80}.down{color:#f87171}
+input,select{width:100%;padding:13px;border-radius:12px;border:1.5px solid #4b5563;background:#111827;color:#fff;font:inherit;margin:6px 0 10px}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fbbf24;color:#111827;font-weight:800;padding:11px 18px;border-radius:99px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:92%;text-align:center;font-size:13.5px}
+canvas{width:100%;height:110px;display:block}
+.minister{display:flex;gap:11px;align-items:flex-start}.avatar{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;color:#111827}
+footer{padding:18px;text-align:center;font-size:12px;color:#9ca3af;line-height:1.6}
+.shake{animation:sh .45s}@keyframes sh{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+</style></head><body><div id="app"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)], clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+const REGIONS=["Ibu Kota Konoha","Desa Daun","Pelabuhan Ramen","Gunung Hokage","Sawah Abadi","Kota Anime","Pulau Kuota","Lembah Cabai"];
+const MINISTER_POOL=[
+ {name:"Bu Sari Wulandari",trait:"Rajin, tapi hobi rapat sampai subuh",skill:8,color:"#fbbf24"},
+ {name:"Pak Dedi Kurniawan",trait:"Jago pidato, anggaran sering nyasar",skill:5,color:"#93c5fd"},
+ {name:"Bu Rina Amelia",trait:"Tegas, netizen segan komentar",skill:9,color:"#f9a8d4"},
+ {name:"Pak Joko Prasetyo",trait:"Suka blusukan, lupa bawa dokumen",skill:6,color:"#86efac"},
+ {name:"Bu Maya Kusuma",trait:"Ahli data, alergi hoaks",skill:9,color:"#c4b5fd"},
+ {name:"Pak Budi Hartono",trait:"Setia, tapi sering salah sebut angka",skill:4,color:"#fca5a5"},
+ {name:"Bu Ani Rahmawati",trait:"Cepat tanggap, galak ke calo",skill:8,color:"#67e8f9"},
+ {name:"Pak Eko Saputra",trait:"Pintar, tapi akun sosmednya bocor terus",skill:6,color:"#fde68a"}];
+const POSTS=["Keuangan","Dalam Negeri","Kesehatan","Pendidikan","Komunikasi","Pertanian"];
+const POLICIES=[
+ {id:"bansos",name:"Bansos Sembako Merata",desc:"Rakyat senang, anggaran menangis.",cost:90,fx:{sat:9,trust:6,stab:5,sos:4}},
+ {id:"bbm",name:"Turunkan Harga BBM",desc:"Antrean hilang, subsidi meledak.",cost:140,fx:{sat:11,trust:5,sos:6,stab:3}},
+ {id:"tol",name:"Bangun Jalan Tol Antar Desa",desc:"3 pekan lagi baru terasa, sekarang macet proyek.",cost:160,fx:{trust:4,stab:2,sat:-3},delay:{w:3,fx:{sat:10,trust:8},text:"Jalan tol antar desa akhirnya dibuka! Warga Desa Daun menangis haru, tarifnya gratis seminggu."}},
+ {id:"internet",name:"Internet Gratis Se-Konoha",desc:"Netizen bahagia, hoaks ikut kencang.",cost:80,fx:{sos:12,sat:7,trust:3,stab:-3}},
+ {id:"pajak",name:"Naikkan Pajak Sultan",desc:"Anggaran sehat, sultan demo pakai mobil mewah.",cost:-180,fx:{trust:-6,sat:-4,sos:-5,stab:-4}},
+ {id:"guru",name:"Naikkan Gaji Guru",desc:"Masa depan cerah, dompet negara tipis.",cost:100,fx:{trust:9,sat:6,stab:3}},
+ {id:"cabai",name:"Operasi Pasar Cabai",desc:"Sambal kembali terjangkau.",cost:50,fx:{sat:8,trust:4,sos:3}},
+ {id:"konser",name:"Konser Rakyat Gratis",desc:"Semua joget, besoknya semua capek kerja.",cost:60,fx:{sos:10,sat:8,stab:2,trust:-2}}];
+const COMMENTS=["Ini presiden atau admin grup WA? 😭","Sudah kuduga dari kemarin. #KonohaMenjerit","Yang penting jangan sampai kuota naik.","Tetangga saya sampai hafal pidatonya, saking seringnya klarifikasi.","Dukung! Tapi tolong harga cabai dulu pak.","Plot twist-nya lebih seru dari sinetron jam 7.","Saya cuma mau jalan mulus dan sinyal full, itu saja.","Netizen Konoha memang tidak pernah libur.","Kalau ini berhasil saya traktir se-Desa Daun.","Baru juga duduk, sudah demo lagi. Semangat pak presiden!","Tolong jangan bikin tagar baru, yang lama belum reda.","Rakyat kecil cuma bisa mantau sambil makan gorengan."];
+const INFLUENCERS=["@BangRamenReview","@MbakSinyal","@KakakKonoha","@PodcastSawah","@NinjaWibuID"];
+const EVENTS=[
+ {tag:"Krisis",title:"Harga Cabai Naik 300%",text:"Ibu-ibu Lembah Cabai demo bawa cobek raksasa. Sambal jadi barang mewah, warteg mulai jual sambal sachet satuan.",choices:[
+  {t:"Operasi pasar besar-besaran",s:"Anggaran -60, rakyat lega",fx:{budget:-60,sat:9,trust:6,demo:-1},ghost:"Operasi pasar cabaimu membuat petani cabai gantian demo: harga jual mereka anjlok."},
+  {t:"Pidato: kurangi makan pedas",s:"Gratis, tapi netizen mengamuk",fx:{sos:-12,sat:-8,trust:-5,demo:1},viral:"#KurangiPedas"},
+  {t:"Impor cabai darurat",s:"Anggaran -90, petani lokal marah",fx:{budget:-90,sat:6,stab:-5}}]},
+ {tag:"Plot Twist",title:"Menteri Salah Sebut Angka di TV",text:"Menteri Keuangan menyebut anggaran 'sebelas ribu triliun kuadriliun'. Ekonom pingsan, meme langsung jadi.",choices:[
+  {t:"Klarifikasi + minta maaf",s:"Malu sedikit, kepercayaan pulih",fx:{trust:3,sos:-4,sat:2}},
+  {t:"Ganti menteri saat itu juga",s:"Tegas! Kabinet ketar-ketir",fx:{trust:7,stab:-4,sos:5},replaceMinister:0},
+  {t:"Bilang itu strategi komunikasi",s:"Netizen: strategi apanya?",fx:{trust:-9,sos:-10,demo:1},viral:"#StrategiKomunikasi"}]},
+ {tag:"Krisis",title:"Banjir di Pelabuhan Ramen",text:"Air setinggi lutut, pedagang ramen tetap jualan pakai perahu. Video mereka viral, semua menuntut pemerintah bergerak.",choices:[
+  {t:"Turun langsung bantu evakuasi",s:"Basah kuyup, dicintai rakyat",fx:{trust:10,sat:8,sos:9,budget:-40}},
+  {t:"Kirim bantuan dari istana",s:"Cepat, tapi dibilang tidak empati",fx:{budget:-70,sat:5,trust:-2}},
+  {t:"Salahkan cuaca ekstrem",s:"Cuaca tidak bisa demo, rakyat bisa",fx:{trust:-8,demo:2,sos:-7},viral:"#SalahkanCuaca"}]},
+ {tag:"Viral",title:"Video Kamu Ngantuk Saat Rapat Viral",text:"Kamera menangkap kamu menguap 7 detik. Tagar #PresidenNgantuk trending nomor satu, mengalahkan konser boyband.",choices:[
+  {t:"Bercanda di sosmed: manusiawi",s:"Netizen luluh",fx:{sos:10,trust:4,sat:3}},
+  {t:"Sangkal: itu lagi mikir keras",s:"Video slow-motion beredar",fx:{trust:-7,sos:-8},viral:"#MikirKeras"},
+  {t:"Rapat maraton disiarkan langsung",s:"Semua ikut ngantuk berjamaah",fx:{stab:3,sos:-3,trust:2}}]},
+ {tag:"Krisis",title:"Timnas Konoha Kalah 0-7",text:"Suporter membakar jersey di alun-alun. Pelatih bilang 'ini proses'. Rakyat menuntut kamu ikut turun tangan.",choices:[
+  {t:"Bangun akademi sepak bola desa",s:"Investasi jangka panjang",fx:{budget:-80,trust:6,sos:6},delay:{w:4,fx:{sos:12,sat:8},text:"Akademi sepak bola desa melahirkan striker 16 tahun dari Sawah Abadi. Timnas menang 2-0!"}},
+  {t:"Ganti pelatih malam ini juga",s:"Suporter puas sesaat",fx:{sos:8,stab:-3,trust:2}},
+  {t:"Bilang kalah itu biasa",s:"Salah besar",fx:{sos:-14,sat:-7,demo:1},viral:"#KalahItuBiasa"}]},
+ {tag:"Hoaks",title:"Hoaks: Presiden Mau Jual Pulau Kuota",text:"Berita bohong menyebar: Pulau Kuota katanya dijual ke perusahaan asing. Warga pulau sudah siap demo naik kapal.",choices:[
+  {t:"Klarifikasi live + tunjukkan dokumen",s:"Hoaks reda, tapi capek",fx:{trust:6,stab:5,sos:4}},
+  {t:"Tangkap penyebar hoaks",s:"Tegas, tapi dituduh antikritik",fx:{stab:4,trust:-6,sos:-6}},
+  {t:"Diam saja, nanti reda sendiri",s:"Tidak reda. Malah meluas",fx:{demo:2,trust:-9,sos:-8},viral:"#SelamatkanPulauKuota"}]},
+ {tag:"Krisis",title:"Aplikasi Pemerintah Error Total",text:"Aplikasi layanan publik down sejak pagi. Antrean kantor membludak, rating aplikasi bintang satu berjamaah.",choices:[
+  {t:"Kerja bakti IT semalam suntuk",s:"Anggaran -50, besok normal",fx:{budget:-50,trust:5,sat:6}},
+  {t:"Suruh rakyat antre manual",s:"Nostalgia yang menyakitkan",fx:{sat:-9,demo:1,sos:-6}},
+  {t:"Umumkan aplikasi versi baru",s:"Versi baru, bug baru",fx:{budget:-70,sos:5,trust:-3},ghost:"Aplikasi versi barumu error lagi, kali ini tombolnya hilang semua."}]},
+ {tag:"Plot Twist",title:"Konser Akbar Batal Mendadak",text:"Penyanyi utama sakit, 50 ribu penonton sudah di stadion. Mereka mulai menyanyikan lagu protes.",choices:[
+  {t:"Kamu naik panggung nyanyi",s:"Sumbang, tapi viral positif",fx:{sos:14,sat:7,trust:4}},
+  {t:"Refund penuh + konser pengganti",s:"Anggaran -80, penonton pulang damai",fx:{budget:-80,sat:6,stab:4}},
+  {t:"Salahkan promotor sepenuhnya",s:"Promotor balik menyalahkan izinmu",fx:{trust:-6,sos:-9,demo:1}}]},
+ {tag:"Krisis",title:"Harga Beras Naik, Sawah Abadi Panas",text:"Petani gagal panen, harga beras naik. Emak-emak mengantre sejak subuh sambil live streaming.",choices:[
+  {t:"Subsidi beras untuk rakyat kecil",s:"Anggaran -100, perut aman",fx:{budget:-100,sat:10,trust:7,stab:4}},
+  {t:"Minta rakyat makan singkong",s:"Klasik. Dan selalu gagal",fx:{sat:-10,sos:-11,demo:2},viral:"#MakanSingkong"},
+  {t:"Buka gudang cadangan negara",s:"Stok menipis, harga turun",fx:{sat:7,trust:4,stab:-2},ghost:"Gudang cadangan kosong saat banjir datang. Rakyat bertanya: kemarin berasnya ke mana?"}]},
+ {tag:"Viral",title:"Influencer Besar Mengkritik Kebijakanmu",text:"@BangRamenReview membuat video 20 menit membedah kebijkanmu. 4 juta penonton, komentarnya pedas semua.",choices:[
+  {t:"Undang diskusi terbuka",s:"Berani, publik menghargai",fx:{trust:8,sos:8,stab:2}},
+  {t:"Balas lewat video resmi",s:"Perang konten dimulai",fx:{sos:-4,trust:-2,sat:2}},
+  {t:"Blokir akunnya",s:"Efek Streisand: makin viral",fx:{sos:-15,trust:-10,demo:1},viral:"#BlokirBangRamen"}]},
+ {tag:"Krisis",title:"Jembatan Desa Daun Retak",text:"Satu-satunya jembatan penghubung retak. Warga menyeberang pakai rakit sambil membawa spanduk protes.",choices:[
+  {t:"Perbaiki darurat 24 jam",s:"Anggaran -70, warga selamat",fx:{budget:-70,trust:8,sat:7}},
+  {t:"Jadwalkan perbaikan tahun depan",s:"Rakit makin ramai",fx:{demo:2,sat:-8,trust:-6}},
+  {t:"Bangun jembatan gantung viral",s:"Bagus untuk foto, goyang untuk truk",fx:{budget:-90,sos:9,sat:4,stab:-2}}]},
+ {tag:"Plot Twist",title:"Kucing Istana Hilang",text:"Kucing resmi istana, Mochi, hilang. Seluruh negeri ikut mencari. Ada yang bilang ini pertanda buruk.",choices:[
+  {t:"Sayembara menemukan Mochi",s:"Anggaran -20, semua ikut cari",fx:{budget:-20,sos:11,sat:6}},
+  {t:"Umumkan Mochi sedang cuti",s:"Netizen tidak percaya",fx:{trust:-5,sos:-6}},
+  {t:"Adopsi kucing baru diam-diam",s:"Corak bulunya beda, ketahuan",fx:{sos:-9,trust:-7},ghost:"Mochi asli pulang sendiri saat kamu pidato. Dua kucing, satu istana, kekacauan."}]}];
+const DEMANDS=["turunkan harga sembako","perbaiki jalan berlubang","internet gratis untuk pelajar","berantas calo bantuan","naikkan upah buruh","air bersih untuk semua desa","stop pungli di pelabuhan","lapangan kerja untuk anak muda"];
+// ===== STATE =====
+let S;
+function newGame(name){S={name:name||"Presiden Konoha",week:1,trust:62,sat:58,budget:900,stab:65,sos:55,tab:"istana",over:false,won:false,
+ regions:REGIONS.map(n=>({name:n,demo:0,people:0,demand:pick(DEMANDS)})),
+ ministers:POSTS.map((p,i)=>({post:p,...MINISTER_POOL[i]})),
+ feed:[],history:[],ghosts:[],policyCd:{},event:null,eventDone:false,log:[],music:false,sfx:true,feedSeed:0};
+ S.regions[0].demo=1;S.regions[0].people=rnd(800,3000);
+ addFeed("istana","@IstanaKonoha",`${S.name} resmi dilantik jadi Presiden Konoha Indonesia. Rakyat berharap, netizen bersiap.`,"#PresidenBaru");
+ addFeed("berita","@BeritaKonoha","Demonstrasi damai pertama muncul di Ibu Kota Konoha. Tuntutan: "+S.regions[0].demand+".","#DemoKonoha");
+ nextEvent();save();}
+function save(){try{localStorage.setItem("konoha-sim-v1",JSON.stringify(S))}catch(e){}}
+function load(){try{const d=localStorage.getItem("konoha-sim-v1");if(d){S=JSON.parse(d);return true}}catch(e){}return false}
+function addFeed(kind,who,text,hash){S.feed.unshift({kind,who,text,hash:hash||pick(["#KonohaHariIni","#RakyatBersuara","#KonohaMenjerit","#InfoKonoha"]),likes:rnd(120,98000),comments:Array.from({length:rnd(2,3)},()=>({who:"@"+pick(["warga_daun","emak_sawah","anak_kuota","bapak_ramen","siswa_anime","nelayan_santai","ojek_gunung"])+rnd(1,99),text:pick(COMMENTS)})),week:S.week});S.feed=S.feed.slice(0,30)}
+function fxApply(fx){if(!fx)return[];const out=[];const labels={trust:"Kepercayaan",sat:"Kepuasan",stab:"Stabilitas",sos:"Popularitas Sosmed",budget:"Anggaran"};
+ for(const k in fx){if(k==="demo"){spreadDemo(fx.demo);out.push(`Demo ${fx.demo>0?"meluas":"mereda"}`);continue}
+  if(k==="budget"){S.budget+=fx.budget;out.push(`Anggaran ${fx.budget>0?"+":""}${fx.budget} T`)}
+  else{S[k]=clamp(S[k]+fx[k]);out.push(`${labels[k]} ${fx[k]>0?"+":""}${fx[k]}`)}}return out}
+function spreadDemo(n){if(n>0){for(let i=0;i<n;i++){const r=pick(S.regions);if(r.demo<3)r.demo++;r.people+=rnd(500,6000);r.demand=pick(DEMANDS)}}
+ else{const act=S.regions.filter(r=>r.demo>0).sort((a,b)=>b.demo-a.demo);for(let i=0;i<-n&&i<act.length;i++){act[i].demo--;act[i].people=Math.max(0,act[i].people-rnd(500,4000))}}}
+function nextEvent(){S.event=pick(EVENTS);S.eventDone=false}
+function checkEnd(){if(S.over)return;if(S.trust<=0||S.stab<=0){S.over=true;S.won=false;S.endText=S.trust<=0?"Kepercayaan publik habis. Rakyat kompak bilang: cukup. Kamu lengser di pekan "+S.week+", diantar meme perpisahan.":"Stabilitas negara runtuh. Demo di mana-mana, kabinet bubar. Kamu lengser di pekan "+S.week+"."}
+ else if(S.week>52){S.over=true;const score=Math.round((S.trust+S.sat+S.stab+S.sos)/4);S.won=score>=45;S.endText=S.won?`Masa jabatan selesai! Skor akhir ${score}/100. Rakyat memilihmu lagi sambil bilang: "Ya sudah, dia lagi saja, sudah hafal plot twist-nya." Kamu terpilih kembali!`:`Masa jabatan selesai dengan skor ${score}/100. Rakyat memilih presiden baru. Kamu pulang kampung buka warteg, tetap viral.`}}
+function advanceWeek(){if(S.over)return;S.week++;
+ // ghost plot twists
+ const due=S.ghosts.filter(g=>g.w<=S.week);S.ghosts=S.ghosts.filter(g=>g.w>S.week);
+ due.forEach(g=>{if(g.fx){fxApply(g.fx);addFeed("berita","@BeritaKonoha",g.text);return}S.event={tag:"Plot Twist Balik",title:"Keputusan Lama Balik Menghantui",text:g.text,choices:[
+   {t:"Hadapi dan perbaiki",s:"Anggaran -50, rakyat menghargai",fx:{budget:-50,trust:5,sat:3}},
+   {t:"Klarifikasi panjang lebar",s:"Sebagian percaya, sebagian tidur",fx:{trust:-2,sos:-4}},
+   {t:"Salahkan pemerintahan sebelumnya",s:"Itu kamu sendiri, pak",fx:{trust:-8,sos:-8,demo:1},viral:"#SalahkanYangLalu"}]};S.eventDone=false;});
+ if(!due.some(g=>!g.fx))nextEvent();
+ // demo dynamics
+ S.regions.forEach(r=>{if(r.demo>0){const drift=S.trust<40?rnd(0,1):(S.trust>65?rnd(-1,0):rnd(-1,1));r.demo=Math.max(0,Math.min(3,r.demo+drift));r.people=r.demo===0?0:Math.max(200,r.people+rnd(-1500,2500)+(S.trust<40?1500:-500))}});
+ const totalDemo=S.regions.reduce((a,r)=>a+r.demo,0);
+ if(totalDemo>=8){S.stab=clamp(S.stab-6);S.trust=clamp(S.trust-3)}
+ if(S.budget<0){S.trust=clamp(S.trust-5);S.stab=clamp(S.stab-4);addFeed("berita","@BeritaKonoha","Anggaran negara minus! Ekonom Konoha kompak geleng-geleng.","#AnggaranMinus")}
+ S.budget+=rnd(25,55);S.sat=clamp(S.sat-2);S.trust=clamp(S.trust-1);if(totalDemo>=4)S.sat=clamp(S.sat-3);
+ S.history.push({w:S.week,trust:S.trust,sat:S.sat,stab:S.stab,sos:S.sos});S.history=S.history.slice(-24);
+ const inf=pick(INFLUENCERS);
+ addFeed("influencer",inf,pick(["Baru nonton pidato presiden. Ada yang bisa jelaskan pakai bahasa warteg?","Konoha ini negara atau serial mingguan? Tiap pekan ada episode baru.","Saya dukung yang benar, kritik yang salah. Sesederhana itu.","Rakyat Konoha sabarnya level dewa, serius."]));
+ checkEnd();save();render();window.scrollTo(0,0)}
+function choose(i){if(S.eventDone||S.over)return;const c=S.event.choices[i];S.eventDone=true;const out=fxApply(c.fx);
+ if(c.replaceMinister!==undefined){const used=S.ministers.map(m=>m.name);const cand=MINISTER_POOL.find(m=>!used.includes(m.name))||pick(MINISTER_POOL);S.ministers[c.replaceMinister]={post:S.ministers[c.replaceMinister].post,...cand};out.push("Menteri baru: "+cand.name)}
+ if(c.ghost)S.ghosts.push({w:S.week+rnd(2,4),text:c.ghost});
+ if(c.viral)addFeed("viral","@NetizenKonoha","Tagar "+c.viral+" trending nomor satu. Video kejadian tersebar ke semua grup keluarga.",c.viral);
+ addFeed("berita","@BeritaKonoha",`Presiden memilih: "${c.t}". Reaksi publik beragam, seperti biasa.`);
+ S.lastResult={choice:c.t,out};beep(c.fx&&(c.fx.trust||0)<0?220:660);checkEnd();save();render()}
+function respondDemo(idx,action){const r=S.regions[idx];if(r.demo===0)return;let out=[];
+ if(action==="terima"){out=fxApply({budget:-40,trust:6,sat:7,stab:4});r.demo=Math.max(0,r.demo-2);r.people=Math.floor(r.people/3);addFeed("berita","@BeritaKonoha",`Presiden menerima tuntutan warga ${r.name}: ${r.demand}. Massa bubar sambil menyanyikan lagu daerah.`)}
+ if(action==="dialog"){const ok=Math.random()<0.65;out=fxApply(ok?{trust:5,sat:4,stab:3}:{trust:-4,sos:-5});if(ok){r.demo=Math.max(0,r.demo-1);r.people=Math.floor(r.people/2)}addFeed("berita","@BeritaKonoha",ok?`Dialog presiden dengan perwakilan ${r.name} berjalan adem. Ada kesepakatan, ada juga foto bersama.`:`Dialog di ${r.name} buntu. Perwakilan warga pulang sambil live streaming.`)}
+ if(action==="bansos"){out=fxApply({budget:-60,sat:6,trust:2});r.demo=Math.max(0,r.demo-1);r.people=Math.floor(r.people/2);addFeed("viral","@NetizenKonoha",`Bansos dibagikan di ${r.name}. Antrean rapi, tapi ada yang dapat dua, viral lagi.`,"#BansosKonoha")}
+ if(action==="tolak"){out=fxApply({trust:-8,sat:-7,stab:-6,sos:-7});r.demo=Math.min(3,r.demo+1);r.people+=rnd(1000,5000);spreadDemo(1);addFeed("viral","@NetizenKonoha",`Tuntutan ${r.name} ditolak presiden. Demo membesar dan mulai meluas ke wilayah lain!`,"#DemoMeluas")}
+ S.lastResult={choice:"Respons demo "+r.name,out};beep(action==="tolak"?200:620);checkEnd();save();render()}
+function klarifikasi(){const out=fxApply({trust:4,sos:3,stab:2});addFeed("istana","@IstanaKonoha","KLARIFIKASI RESMI: berita yang beredar tidak benar. Data lengkapnya kami buka untuk publik.","#Klarifikasi");S.lastResult={choice:"Klarifikasi hoaks",out};save();render()}
+function doPolicy(id){const p=POLICIES.find(x=>x.id===id);if((S.policyCd[id]||0)>S.week)return;S.policyCd[id]=S.week+4;
+ const fx={...p.fx,budget:-p.cost};const out=fxApply(fx);
+ if(p.delay)S.ghosts.push({w:S.week+p.delay.w,text:p.delay.text,fx:p.delay.fx});
+ addFeed("berita","@BeritaKonoha",`Kebijakan baru: ${p.name}. ${p.desc}`);
+ S.lastResult={choice:p.name,out};beep(700);checkEnd();save();render()}
+function swapMinister(i){const used=S.ministers.map(m=>m.name);const cand=MINISTER_POOL.filter(m=>!used.includes(m.name));if(!cand.length)return;
+ const old=S.ministers[i];const neu=pick(cand);S.ministers[i]={post:old.post,...neu};
+ const out=fxApply({stab:-3,trust:neu.skill>old.skill?4:-3,sos:3});
+ addFeed("berita","@BeritaKonoha",`Reshuffle! ${old.name} diganti ${neu.name} sebagai Menteri ${old.post}. ${neu.trait}.`);
+ S.lastResult={choice:"Reshuffle Menteri "+old.post,out};save();render()}
+// ghost with fx (delayed policy payoff)
+const _adv=advanceWeek;
+// ===== SOUND =====
+let AC;function beep(f){if(!S.sfx)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.25);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.26)}catch(e){}}
+let musicTimer;function toggleMusic(){S.music=!S.music;clearInterval(musicTimer);if(S.music){const notes=[392,440,523,440,349,392];let i=0;musicTimer=setInterval(()=>{if(S.sfx)beep(notes[i++%notes.length])},520)}save();render()}
+// ===== RENDER =====
+const ICONS={istana:'<path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6" fill="none" stroke="currentColor" stroke-width="2"/>',
+demo:'<path d="M4 21V4m0 1h11l-3 4 3 4H4" fill="none" stroke="currentColor" stroke-width="2"/>',
+sosmed:'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.4" fill="currentColor"/>',
+kabinet:'<circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 5a3.5 3.5 0 0 1 0 7M22 21c0-3-1.5-5-4-5.5" fill="none" stroke="currentColor" stroke-width="2"/>',
+kebijakan:'<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="2"/>'};
+function statHtml(label,val,suffix){const col=val<30?"#f87171":val<50?"#fbbf24":"#4ade80";return `<div class="stat"><span>${label}</span><b>${val}${suffix||""}</b><div class="bar"><i style="width:${suffix?Math.max(0,Math.min(100,val/12)):val}%;background:${col}"></i></div></div>`}
+function resultHtml(){if(!S.lastResult)return"";return `<div class="card" style="border-color:#92400e"><span class="tag gold">Hasil Keputusan</span><h3>${S.lastResult.choice}</h3><p>${S.lastResult.out.map(o=>{const neg=o.includes("-")||o.includes("meluas");return `<span class="delta ${neg?"down":"up"}">${o}</span>`}).join(" &nbsp;·&nbsp; ")}</p></div>`}
+function render(){const app=$("#app");const totalPeople=S.regions.reduce((a,r)=>a+r.people,0);
+ let h=`<header><div class="flag"><div class="crest"><svg width="30" height="30" viewBox="0 0 100 100"><circle cx="50" cy="40" r="24" fill="#b91c1c"/><path d="M16 84h68l-9-16H25z" fill="#f59e0b"/></svg></div>
+ <div><h1>Negara Konoha Simulator</h1><div class="sub">${S.name} · Pekan ${Math.min(S.week,52)} dari 52 masa jabatan</div></div></div></header>
+ <div class="stats">${statHtml("Kepercayaan",S.trust)}${statHtml("Kepuasan",S.sat)}${statHtml("Stabilitas",S.stab)}${statHtml("Sosmed",S.sos)}${statHtml("Anggaran T",S.budget,"")}</div><main>`;
+ if(S.over){h+=`<div class="card"><span class="tag ${S.won?"green":""}">${S.won?"Terpilih Lagi":"Lengser"}</span><h2>${S.won?"Kamu Bertahan, Presiden!":"Jabatan Berakhir"}</h2><p>${S.endText}</p>
+ <p class="small">Kepercayaan ${S.trust} · Kepuasan ${S.sat} · Stabilitas ${S.stab} · Sosmed ${S.sos} · Anggaran ${S.budget} T</p>
+ <button class="big" onclick="restart()">Main Lagi Jadi Presiden</button></div>`}
+ else if(S.tab==="istana"){const e=S.event;
+  h+=resultHtml()+`<div class="card"><span class="tag">${e.tag} · Pekan ${S.week}</span><h2>${e.title}</h2><p>${e.text}</p>
+  ${S.eventDone?`<button class="big" onclick="advanceWeek()">Lanjut Pekan Berikutnya</button><p class="small">Demo aktif: ${S.regions.filter(r=>r.demo>0).length} wilayah · total peserta ±${totalPeople.toLocaleString("id-ID")} orang. Cek tab Demo & Sosmed sebelum lanjut.</p>`
+  :e.choices.map((c,i)=>`<button class="choice" onclick="choose(${i})">${c.t}<small>${c.s}</small></button>`).join("")}</div>
+  <div class="card"><h3>Kepercayaan Publik</h3><canvas id="chart" width="640" height="220"></canvas><p class="small">Grafik kepercayaan, kepuasan, stabilitas, dan popularitas sosmed tiap pekan. Lengser kalau kepercayaan atau stabilitas habis.</p></div>`}
+ else if(S.tab==="demo"){h+=resultHtml()+`<div class="card"><span class="tag">Demonstrasi Masyarakat</span><h2>Peta Wilayah Konoha</h2>
+  <p class="small">Total peserta demo ±${totalPeople.toLocaleString("id-ID")} orang. Ketuk wilayah yang demo untuk merespons. Respons buruk membuat demo meluas.</p>
+  <div class="map">${S.regions.map((r,i)=>`<button class="region r${r.demo}" onclick="demoDetail(${i})"><b>${r.name}</b><span>${r.demo===0?"Aman, warga ngopi santai":`Demo level ${r.demo} · ±${r.people.toLocaleString("id-ID")} peserta<br>Tuntutan: ${r.demand}`}</span></button>`).join("")}</div>
+  <div id="demoBox"></div></div>`}
+ else if(S.tab==="sosmed"){h+=`<div class="card"><span class="tag blue">Viral di Media Sosial</span><h2>Linimasa Konoha</h2>
+  <p class="small">Tagar trending, video tersebar, komentar netizen, hoaks, dan reaksi influencer.</p>
+  <button class="ghostbtn" onclick="klarifikasi()">Keluarkan Klarifikasi Resmi</button></div>`+
+  S.feed.map(f=>`<div class="post"><div class="who">${f.who} <span>· pekan ${f.week}</span></div><p>${f.text}</p><div class="hash">${f.hash}</div>
+   <div class="meta"><span>Suka ${f.likes.toLocaleString("id-ID")}</span><span>Bagikan ${Math.round(f.likes/7).toLocaleString("id-ID")}</span></div>
+   ${f.comments.map(c=>`<p class="small" style="margin:7px 0 0"><b style="color:#d1d5db">${c.who}</b> ${c.text}</p>`).join("")}</div>`).join("")}
+ else if(S.tab==="kabinet"){h+=resultHtml()+`<div class="card"><span class="tag purple">Kabinet</span><h2>Menteri-Menterimu</h2><p class="small">Semua tokoh fiktif. Reshuffle bisa menaikkan kepercayaan, tapi stabilitas goyang.</p></div>`+
+  S.ministers.map((m,i)=>`<div class="card minister"><div class="avatar" style="background:${m.color}">${m.name.split(" ")[1][0]}</div>
+   <div style="flex:1"><b>${m.name}</b><div class="small">Menteri ${m.post} · kemampuan ${m.skill}/10</div><p style="margin:5px 0">${m.trait}</p>
+   <button class="ghostbtn" onclick="swapMinister(${i})">Reshuffle</button></div></div>`).join("")}
+ else if(S.tab==="kebijakan"){h+=resultHtml()+`<div class="card"><span class="tag green">Kebijakan</span><h2>Buat Kebijakan</h2><p class="small">Anggaran sekarang ${S.budget} triliun. Tiap kebijakan jeda 4 pekan sebelum bisa diulang. Semua ada minusnya, namanya juga Konoha.</p></div>`+
+  POLICIES.map(p=>{const cd=(S.policyCd[p.id]||0)>S.week;return `<div class="card"><div class="row"><h3>${p.name}</h3><span class="pill">${p.cost>0?"-"+p.cost+" T":"+"+(-p.cost)+" T"}</span></div><p>${p.desc}</p>
+   <button class="big" ${cd?"disabled":""} onclick="doPolicy('${p.id}')">${cd?"Jeda sampai pekan "+S.policyCd[p.id]:"Terapkan Kebijakan"}</button></div>`}).join("")}
+ h+=`</main><footer>Negara, tokoh, partai, dan media di game ini fiktif. Satire ringan untuk hiburan.<br>
+ Pengembang: Thoriq Ichsani — Temanggung, Jawa Tengah, Indonesia<br>
+ <button class="ghostbtn" onclick="toggleMusic()">Musik: ${S.music?"Nyala":"Mati"}</button>
+ <button class="ghostbtn" onclick="S.sfx=!S.sfx;save();render()">Suara: ${S.sfx?"Nyala":"Mati"}</button>
+ <button class="ghostbtn" onclick="restart()">Ulang dari Awal</button></footer>
+ <nav>${[["istana","Istana"],["demo","Demo"],["sosmed","Sosmed"],["kabinet","Kabinet"],["kebijakan","Kebijakan"]].map(([id,label])=>`<button class="${S.tab===id?"on":""}" onclick="S.tab='${id}';save();render()"><svg viewBox="0 0 24 24">${ICONS[id]}</svg>${label}</button>`).join("")}</nav>`;
+ app.innerHTML=h;drawChart()}
+function demoDetail(i){const r=S.regions[i];const box=$("#demoBox");if(!box)return;
+ box.innerHTML=r.demo===0?`<p class="small" style="margin-top:12px">${r.name} aman. Warga sibuk kerja dan sesekali mengeluh di grup keluarga.</p>`:
+ `<div class="card" style="margin-top:12px"><span class="tag">Demo di ${r.name}</span><h3>±${r.people.toLocaleString("id-ID")} peserta · level ${r.demo}</h3>
+ <p>Tuntutan masyarakat: <b>${r.demand}</b>. Demonstrasi ${r.demo>=3?"sudah meluas dan panas":r.demo===2?"di jalan utama, mulai meluas":"damai, bawa poster dan gorengan"}.</p>
+ <button class="choice" onclick="respondDemo(${i},'terima')">Terima tuntutan<small>Anggaran -40 T, massa bubar senang</small></button>
+ <button class="choice" onclick="respondDemo(${i},'dialog')">Ajak dialog perwakilan<small>65% berhasil, sisanya buntu live streaming</small></button>
+ <button class="choice" onclick="respondDemo(${i},'bansos')">Bagi bansos di lokasi<small>Anggaran -60 T, demo mereda separuh</small></button>
+ <button class="choice" onclick="respondDemo(${i},'tolak')">Tolak tuntutan<small>Demo membesar dan meluas. Berani?</small></button></div>`;
+ box.scrollIntoView({behavior:"smooth"})}
+function drawChart(){const c=$("#chart");if(!c||S.history.length<1)return;const x=c.getContext("2d");const W=c.width,H=c.height;
+ x.clearRect(0,0,W,H);x.strokeStyle="#374151";for(let i=0;i<=4;i++){x.beginPath();x.moveTo(0,H*i/4);x.lineTo(W,H*i/4);x.stroke()}
+ const series=[["trust","#fbbf24"],["sat","#4ade80"],["stab","#60a5fa"],["sos","#f472b6"]];
+ series.forEach(([k,col])=>{x.strokeStyle=col;x.lineWidth=4;x.beginPath();const pts=[{ [k]:62},...S.history];
+  pts.forEach((p,i)=>{const px=pts.length<2?W/2:i*(W/(pts.length-1)),py=H-(p[k]/100)*(H-16)-8;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});
+ x.fillStyle="#d1d5db";x.font="24px system-ui";x.fillText("Kuning kepercayaan · Hijau kepuasan · Biru stabilitas · Pink sosmed",8,26)}
+function restart(){const name=prompt("Nama presidenmu?","Presiden Konoha");newGame(name||"Presiden Konoha");render()}
+if(!load())newGame("Presiden Konoha");try{const t=new URLSearchParams(location.search).get("tab");if(t)S.tab=t}catch(e){}render();
+
+</script>
+</body></html>

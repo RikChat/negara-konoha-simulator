@@ -1,0 +1,9 @@
+# Negara Konoha Simulator
+
+Game simulator satire memimpin negara fiktif Konoha Indonesia. Semua tokoh, partai, dan media fiktif.
+
+Fitur: Demonstrasi Masyarakat (peta wilayah, peserta dinamis, demo meluas), Viral di Media Sosial (tagar, komentar netizen, hoaks & klarifikasi, influencer), Kepercayaan Publik (meter + grafik), Kabinet & Kebijakan (reshuffle menteri, 8 kebijakan), Krisis & Plot Twist (kejadian acak, keputusan lama balik menghantui).
+
+Masa jabatan 52 pekan. Lengser kalau kepercayaan/stabilitas habis, terpilih lagi kalau bertahan dengan skor cukup.
+
+Pengembang: Thoriq Ichsani — Temanggung, Jawa Tengah, Indonesia.
